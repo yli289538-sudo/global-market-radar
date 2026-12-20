@@ -1,0 +1,38 @@
+name: Extract Radar ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract latest project
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+
+          archives = sorted(Path(".").glob("全球_市场_雷达_V2_3_2_P1_2_Alpha.zip"))
+          if not archives:
+              raise SystemExit("Project ZIP not found")
+
+          with zipfile.ZipFile(archives[0]) as z:
+              z.extractall(".")
+
+          print("Extraction completed")
+          PY
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Extract Radar project files" || echo "No changes"
+          git push
