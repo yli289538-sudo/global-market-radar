@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: global-market-radar-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://YOUR-GITHUB-USERNAME.github.io
