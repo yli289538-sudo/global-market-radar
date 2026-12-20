@@ -3,7 +3,6 @@ name: Extract Radar ZIP
 
 on: [push, workflow_dispatch]
 
-
 permissions:
   contents: write
 
@@ -29,9 +28,12 @@ jobs:
           if not archives:
               raise SystemExit("Project ZIP not found")
 
-          archive = archives[0]
+          archive = sorted(archives)[0]
           temp = Path("_radar_extract")
-          temp.mkdir(exist_ok=True)
+
+          if temp.exists():
+              shutil.rmtree(temp)
+          temp.mkdir()
 
           with zipfile.ZipFile(archive) as z:
               z.extractall(temp)
@@ -54,11 +56,13 @@ jobs:
 
               target = Path(item.name)
 
-              if target.is_dir():
+              if item.is_dir():
                   if target.exists():
                       shutil.rmtree(target)
                   shutil.copytree(item, target)
               else:
+                  if target.exists():
+                      target.unlink()
                   shutil.copy2(item, target)
 
           shutil.rmtree(temp)
